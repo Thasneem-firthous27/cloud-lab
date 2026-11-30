@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Attendance System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2ff;
+    margin: 0;
+}
+
+header {
+    background: #172554;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+.container {
+    background: white;
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #ccc;
+}
+
+h2 {
+    color: #172554;
+}
+
+input, select {
+    padding: 12px;
+    width: 100%;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #172554;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.stat {
+    background: #dbeafe;
+    padding: 18px;
+    text-align: center;
+    flex: 1;
+    border-radius: 8px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background: #172554;
+    color: white;
+}
+
+footer {
+    text-align: center;
+    background: #172554;
+    color: white;
+    padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Student Attendance System</h1>
+    <p>Attendance Maintenance Portal</p>
+</header>
+
+<div class="container">
+
+    <h2>Mark Student Attendance</h2>
+
+    <form id="attendanceForm">
+
+        <input type="text" id="name"
+        placeholder="Enter Student Name" required>
+
+        <input type="text" id="reg"
+        placeholder="Enter Register Number" required>
+
+        <input type="date" id="date" required>
+
+        <select id="status">
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+        </select>
+
+        <button type="submit">Submit Attendance</button>
+
+    </form>
+
+    <div class="stats">
+        <div class="stat">
+            <h3 id="total">0</h3>
+            <p>Total</p>
+        </div>
+
+        <div class="stat">
+            <h3 id="present">0</h3>
+            <p>Present</p>
+        </div>
+
+        <div class="stat">
+            <h3 id="absent">0</h3>
+            <p>Absent</p>
+        </div>
+    </div>
+
+    <h2>Attendance Records</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Register No</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody id="records"></tbody>
+    </table>
+
+</div>
+
+<footer>
+    <p>© 2026 Student Attendance System</p>
+</footer>
+
+<script>
+let attendance = JSON.parse(
+    localStorage.getItem("attendance") || "[]"
+);
+
+document.getElementById("date").value =
+    new Date().toISOString().split("T")[0];
+
+function displayRecords() {
+    let table = document.getElementById("records");
+    table.innerHTML = "";
+
+    attendance.forEach(function(student) {
+        table.innerHTML += `
+        <tr>
+            <td>${student.name}</td>
+            <td>${student.reg}</td>
+            <td>${student.date}</td>
+            <td>${student.status}</td>
+        </tr>`;
+    });
+
+    document.getElementById("total").innerText =
+        attendance.length;
+
+    document.getElementById("present").innerText =
+        attendance.filter(s => s.status === "Present").length;
+
+    document.getElementById("absent").innerText =
+        attendance.filter(s => s.status === "Absent").length;
+}
+
+document.getElementById("attendanceForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    let student = {
+        name: document.getElementById("name").value,
+        reg: document.getElementById("reg").value,
+        date: document.getElementById("date").value,
+        status: document.getElementById("status").value
+    };
+
+    attendance.push(student);
+
+    localStorage.setItem(
+        "attendance",
+        JSON.stringify(attendance)
+    );
+
+    displayRecords();
+    this.reset();
+
+    document.getElementById("date").value =
+        new Date().toISOString().split("T")[0];
+});
+
+displayRecords();
+</script>
+
+</body>
+</html>

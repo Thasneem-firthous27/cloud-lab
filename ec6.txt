@@ -1,0 +1,35 @@
+import boto3
+
+ses = boto3.client('ses', region_name='ap-south-1')
+
+def lambda_handler(event, context):
+
+    sender = "YOUR_EMAIL@gmail.com"
+
+    recipients = [
+        "YOUR_EMAIL@gmail.com",
+        "YOUR_EMAIL@gmail.com"
+    ]
+
+    for email in recipients:
+        ses.send_email(
+            Source=sender,
+            Destination={
+                'ToAddresses': [email]
+            },
+            Message={
+                'Subject': {
+                    'Data': 'AWS Lambda Mass Email'
+                },
+                'Body': {
+                    'Text': {
+                        'Data': 'Hello! This is a test email using AWS Lambda and Amazon SES.'
+                    }
+                }
+            }
+        )
+
+    return {
+        'statusCode': 200,
+        'body': 'Emails sent successfully'
+    }
